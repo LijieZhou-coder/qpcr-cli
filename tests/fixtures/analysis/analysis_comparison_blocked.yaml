@@ -1,0 +1,11 @@
+version: 1
+reference_genes: ["REF"]
+normalization_mode: "ct_arithmetic_mean"
+calibrator_groups: ["Control"]
+statistical_control_group: "Control"
+plate_id_field: "Plate"
+run_id_field: "Run"
+batch_id_field: "Batch"
+inter_plate_calibrator_value: null
+plate_correction_mode: "none"
+drop_invalid_records: true

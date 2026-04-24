@@ -1,0 +1,35 @@
+version: 1
+
+instrument:
+  id: "generic_csv"
+  parser: "generic_csv"
+
+input:
+  delimiter: ","
+  encoding: "utf-8"
+  header_row: 0
+
+columns:
+  sample_name: "Sample Name"
+  gene_name: "Gene Name"
+  name: null
+  ct: "Ct"
+  cq: null
+  cp: null
+  well: "Well"
+
+naming:
+  sample_from:
+    source: "sample_name"
+  gene_from:
+    source: "gene_name"
+  sample_pattern: "["
+  sample_group_pattern: null
+  gene_pattern: null
+  tech_replicate_pattern: null
+  bio_replicate_pattern: null
+
+semantics:
+  reference_genes: ["EF1A"]
+  control_groups: []
+  invalid_ct_values: [0, "0", "", "NA", "Undetermined"]

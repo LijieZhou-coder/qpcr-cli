@@ -1,0 +1,3 @@
+Name	Cq
+Control_B1_IL6_R1	24.3
+Control_B1_EF1A_R1	18.6

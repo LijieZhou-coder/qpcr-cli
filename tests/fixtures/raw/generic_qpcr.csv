@@ -1,0 +1,5 @@
+Well,Sample Name,Gene Name,Ct,Extra
+A01,Control_B1,EF1A,18.4,kept
+A02,Control_B1,IL6,24.1,kept
+A03,Treated_B1,EF1A,18.9,kept
+A04,Treated_B1,IL6,Undetermined,kept

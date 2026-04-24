@@ -1,0 +1,38 @@
+version: 1
+
+project:
+  id: "bad-override"
+  name: "Bad Override"
+
+defaults:
+  instrument:
+    id: "generic_csv"
+    parser: "generic_csv"
+  input:
+    delimiter: ","
+    encoding: "utf-8"
+    header_row: 0
+  columns:
+    sample_name: "Sample Name"
+    gene_name: "Gene Name"
+    name: null
+    ct: "Ct"
+    cq: null
+    cp: null
+    well: "Well"
+  naming:
+    sample_from:
+      source: "sample_name"
+    gene_from:
+      source: "gene_name"
+  semantics:
+    reference_genes: ["EF1A"]
+    control_groups: []
+    invalid_ct_values: [0, "0", "", "NA", "Undetermined"]
+
+files:
+  - id: "unknown"
+    path: "../raw/generic_qpcr.csv"
+    overrides:
+      columns:
+        made_up: "nope"

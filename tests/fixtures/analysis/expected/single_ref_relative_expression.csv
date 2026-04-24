@@ -1,0 +1,5 @@
+target_gene,sample_id,sample_group,bio_replicate,calibrator_group,normalization_mode,reference_profile_id,plate_id,run_id,batch_id,target_ct_mean,reference_baseline_ct,delta_ct,calibrator_delta_ct,delta_delta_ct,fold_change,n_tech_reps_target,n_tech_reps_reference,source_scope
+TARGET,Control_B1,Control,1,Control,ct_arithmetic_mean,ct_arithmetic_mean:REF,P1,R1,BatchA,25.1,20.1,5.0,5.0,0.0,1.0,2,2,single_ref_plate
+TARGET,Control_B2,Control,2,Control,ct_arithmetic_mean,ct_arithmetic_mean:REF,P1,R1,BatchA,24.9,19.9,5.0,5.0,0.0,1.0,2,2,single_ref_plate
+TARGET,Treated_B1,Treated,1,Control,ct_arithmetic_mean,ct_arithmetic_mean:REF,P1,R1,BatchA,23.1,20.1,3.0,5.0,-2.0,4.0,2,2,single_ref_plate
+TARGET,Treated_B2,Treated,2,Control,ct_arithmetic_mean,ct_arithmetic_mean:REF,P1,R1,BatchA,23.5,20.299999999999997,3.200000000000003,5.0,-1.7999999999999972,3.4822022531844905,2,2,single_ref_plate

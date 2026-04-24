@@ -1,0 +1,15 @@
+Sample Name,Gene Name,Ct,Plate,Run,Batch
+Control_B1,REF,20.0,P1,R1,BatchA
+Control_B1,REF,20.1,P1,R1,BatchA
+Control_B1,TARGET_REFMISS,25.0,P1,R1,BatchA
+Control_B1,TARGET_REFMISS,25.1,P1,R1,BatchA
+Control_B2,REF,20.2,P1,R1,BatchA
+Control_B2,REF,20.3,P1,R1,BatchA
+Control_B2,TARGET_REFMISS,25.2,P1,R1,BatchA
+Control_B2,TARGET_REFMISS,25.3,P1,R1,BatchA
+Treated_B1,TARGET_REFMISS,23.0,P1,R1,BatchA
+Treated_B1,TARGET_REFMISS,23.1,P1,R1,BatchA
+Treated_B2,REF,20.2,P1,R1,BatchA
+Treated_B2,REF,20.3,P1,R1,BatchA
+Treated_B2,TARGET_REFMISS,23.2,P1,R1,BatchA
+Treated_B2,TARGET_REFMISS,23.3,P1,R1,BatchA
