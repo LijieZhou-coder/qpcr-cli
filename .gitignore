@@ -4,9 +4,16 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+pytest-cache-files-*/
 dist/
 build/
 *.egg-info/
 .coverage
 htmlcov/
 *.log
+out/
+plots/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.tmp

@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Configuration-driven qPCR parsing and normalization CLI."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Proprietary" }
+license = "MIT"
 authors = [{ name = "Lab qPCR Team" }]
 dependencies = [
   "pandas>=2.2",
