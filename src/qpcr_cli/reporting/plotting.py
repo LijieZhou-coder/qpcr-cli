@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 import pandas as pd
@@ -36,6 +37,7 @@ class PlotPlan:
     group_order: list[str]
     summary_rows: list[GroupSummaryRecord]
     annotations: list[PlannedAnnotation]
+    replicate_points: list[PlannedReplicatePoint]
     blocked_comparisons: list[str]
     skipped_allowed_without_stats: list[str]
 
@@ -49,6 +51,16 @@ class PlotExportResult:
     plans: list[PlotPlan]
 
 
+@dataclass(frozen=True)
+class PlannedReplicatePoint:
+    """Biological replicate point prepared for overlay rendering."""
+
+    sample_group: str
+    fold_change: float
+    sample_id: str
+    bio_replicate: str | None
+
+
 def build_plot_plans(analysis_result: AnalysisRunResult) -> list[PlotPlan]:
     """Build plotting plans using decision layer for annotation permissions."""
     summary_rows = analysis_result.eligible_group_summary_records
@@ -58,6 +70,19 @@ def build_plot_plans(analysis_result: AnalysisRunResult) -> list[PlotPlan]:
     summary_by_key: dict[tuple[str, str], list[GroupSummaryRecord]] = {}
     for row in summary_rows:
         summary_by_key.setdefault((row.target_gene, row.calibrator_group), []).append(row)
+    relative_by_key: dict[tuple[str, str], list[PlannedReplicatePoint]] = {}
+    for relative_row in analysis_result.eligible_relative_expression_records:
+        if relative_row.sample_group is None:
+            continue
+        key = (relative_row.target_gene, relative_row.calibrator_group)
+        relative_by_key.setdefault(key, []).append(
+            PlannedReplicatePoint(
+                sample_group=relative_row.sample_group,
+                fold_change=relative_row.fold_change,
+                sample_id=relative_row.sample_id,
+                bio_replicate=relative_row.bio_replicate,
+            )
+        )
 
     decision_map, decisions_by_target_key = _build_decision_maps(
         analysis_result.comparison_decisions
@@ -104,6 +129,15 @@ def build_plot_plans(analysis_result: AnalysisRunResult) -> list[PlotPlan]:
 
         annotations: list[PlannedAnnotation] = []
         skipped_allowed_without_stats: list[str] = []
+        replicate_points = sorted(
+            relative_by_key.get(key, []),
+            key=lambda point: (
+                point.sample_group,
+                point.bio_replicate is None,
+                str(point.bio_replicate),
+                point.sample_id,
+            ),
+        )
         for decision_key, decision in sorted(eligible_decision_map.items()):
             if decision_key[:2] != key:
                 continue
@@ -136,6 +170,7 @@ def build_plot_plans(analysis_result: AnalysisRunResult) -> list[PlotPlan]:
                 group_order=group_order,
                 summary_rows=rows,
                 annotations=annotations,
+                replicate_points=replicate_points,
                 blocked_comparisons=sorted(blocked_by_key.get(key, [])),
                 skipped_allowed_without_stats=sorted(skipped_allowed_without_stats),
             )
@@ -169,6 +204,7 @@ def write_expression_plots(
                 "plot_file": str(out_path.name),
                 "n_groups": len(plan.group_order),
                 "n_annotations_drawn": len(plan.annotations),
+                "total_replicate_points_plotted": len(plan.replicate_points),
                 "blocked_comparisons": "; ".join(plan.blocked_comparisons),
                 "skipped_allowed_without_stats": "; ".join(plan.skipped_allowed_without_stats),
                 "annotation_permission_source": (
@@ -192,6 +228,7 @@ def _render_plot(plan: PlotPlan, output_path: Path) -> None:
 
     fig, axis = plt.subplots(figsize=(8, 5))
     palette = sns.color_palette("deep", n_colors=len(x_labels))
+    group_to_color = {group: palette[idx] for idx, group in enumerate(x_labels)}
     bars = axis.bar(
         x=range(len(x_labels)),
         height=y_values,
@@ -205,12 +242,21 @@ def _render_plot(plan: PlotPlan, output_path: Path) -> None:
     axis.set_ylabel("Fold change")
     axis.set_xlabel("Sample group")
     axis.set_title(f"{plan.target_gene} | calibrator={plan.calibrator_group}")
-
-    baseline = max(y_values) if y_values else 0.0
-    err_top = max(error_values) if error_values else 0.0
-    base_height = baseline + err_top + max(0.05 * max(baseline, 1.0), 0.1)
-    height_step = max(0.07 * max(base_height, 1.0), 0.08)
     group_to_idx = {group: idx for idx, group in enumerate(x_labels)}
+    _draw_replicate_points(
+        axis=axis,
+        group_to_idx=group_to_idx,
+        group_to_color=group_to_color,
+        points=plan.replicate_points,
+    )
+
+    visible_top = _visible_data_top(
+        y_values=y_values,
+        error_values=error_values,
+        replicate_points=plan.replicate_points,
+    )
+    base_height = visible_top + max(0.05 * max(visible_top, 1.0), 0.1)
+    height_step = max(0.07 * max(base_height, 1.0), 0.08)
     for i, annotation in enumerate(plan.annotations):
         left = group_to_idx[annotation.control_group]
         right = group_to_idx[annotation.treatment_group]
@@ -237,6 +283,56 @@ def _render_plot(plan: PlotPlan, output_path: Path) -> None:
     fig.tight_layout()
     fig.savefig(output_path, dpi=150)
     plt.close(fig)
+
+
+def _draw_replicate_points(
+    *,
+    axis: Any,
+    group_to_idx: dict[str, int],
+    group_to_color: dict[str, tuple[float, float, float]],
+    points: list[PlannedReplicatePoint],
+) -> None:
+    by_group: dict[str, list[PlannedReplicatePoint]] = {}
+    for point in points:
+        if point.sample_group not in group_to_idx:
+            continue
+        by_group.setdefault(point.sample_group, []).append(point)
+
+    for group, group_points in by_group.items():
+        center = group_to_idx[group]
+        x_values = _deterministic_jitter(center, len(group_points), width=0.18)
+        y_values = [point.fold_change for point in group_points]
+        axis.scatter(
+            x_values,
+            y_values,
+            s=30,
+            alpha=0.65,
+            color=group_to_color[group],
+            edgecolors="black",
+            linewidths=0.4,
+            zorder=4,
+        )
+
+
+def _deterministic_jitter(center: int, n: int, *, width: float) -> list[float]:
+    if n <= 1:
+        return [float(center)]
+    step = (2 * width) / (n - 1)
+    return [center - width + step * idx for idx in range(n)]
+
+
+def _visible_data_top(
+    *,
+    y_values: list[float],
+    error_values: list[float],
+    replicate_points: list[PlannedReplicatePoint],
+) -> float:
+    summary_top = max(
+        (value + err for value, err in zip(y_values, error_values, strict=True)),
+        default=0.0,
+    )
+    replicate_top = max((point.fold_change for point in replicate_points), default=0.0)
+    return max(summary_top, replicate_top)
 
 
 def _error_for_row(row: GroupSummaryRecord) -> float:

@@ -13,7 +13,12 @@ from qpcr_cli.analysis.models import (
 )
 from qpcr_cli.analysis.pipeline import run_analysis
 from qpcr_cli.config.analysis_loader import load_analysis_config
-from qpcr_cli.reporting.plotting import PlotPlan, build_plot_plans
+from qpcr_cli.reporting.plotting import (
+    PlannedReplicatePoint,
+    PlotPlan,
+    _visible_data_top,
+    build_plot_plans,
+)
 from qpcr_cli.services.project_runner import run_project
 
 
@@ -61,6 +66,7 @@ def test_plotting_uses_only_eligible_group_summary(fixtures_dir: Path) -> None:
     target_genes = {plan.target_gene for plan in plans}
     assert "TARGET_OK" in target_genes
     assert "TARGET_BAD" not in target_genes
+    assert all(point.sample_group is not None for plan in plans for point in plan.replicate_points)
 
 
 def test_plotting_does_not_infer_permission_from_stats_presence(fixtures_dir: Path) -> None:
@@ -97,6 +103,7 @@ def test_plotting_does_not_infer_permission_from_stats_presence(fixtures_dir: Pa
     plan = _find_plan(tampered_result, target_gene="TARGET", calibrator_group="Control")
     annotated = {item.comparison for item in plan.annotations}
     assert "Control_vs_DrugB" not in annotated
+    assert plan.replicate_points
 
 
 def test_group_order_prefers_control_group_over_calibrator_group(fixtures_dir: Path) -> None:
@@ -219,6 +226,58 @@ def test_duplicate_decision_key_raises(fixtures_dir: Path) -> None:
         assert "duplicate comparison decision key" in str(exc)
     else:
         raise AssertionError("Expected RuntimeError for duplicate comparison decision key")
+
+
+def test_replicate_points_align_with_plot_key(fixtures_dir: Path) -> None:
+    result = _run_result(
+        fixtures_dir,
+        project_config="project_analysis_multi_calibrator.yaml",
+        analysis_config="analysis_multi_calibrator.yaml",
+    )
+    plan = _find_plan(result, target_gene="TARGET", calibrator_group="ControlA")
+    groups = {point.sample_group for point in plan.replicate_points}
+    assert groups <= set(plan.group_order)
+    assert "ControlA" in groups
+
+
+def test_group_without_replicates_keeps_bar_but_no_points(fixtures_dir: Path) -> None:
+    result = _run_result(
+        fixtures_dir,
+        project_config="project_analysis_single_ref.yaml",
+        analysis_config="analysis_single_ref.yaml",
+    )
+    filtered = [
+        row
+        for row in result.eligible_relative_expression_records
+        if not (
+            row.target_gene == "TARGET"
+            and row.calibrator_group == "Control"
+            and row.sample_group == "Treated"
+        )
+    ]
+    mutated = replace(result, eligible_relative_expression_records=filtered)
+
+    plan = _find_plan(mutated, target_gene="TARGET", calibrator_group="Control")
+    assert "Treated" in plan.group_order
+    assert all(point.sample_group != "Treated" for point in plan.replicate_points)
+    # Annotation permission contract remains decision-first.
+    assert any(item.comparison == "Control_vs_Treated" for item in plan.annotations)
+
+
+def test_visible_data_top_accounts_for_replicate_points() -> None:
+    top = _visible_data_top(
+        y_values=[1.0, 1.2],
+        error_values=[0.1, 0.1],
+        replicate_points=[
+            PlannedReplicatePoint(
+                sample_group="Treated",
+                fold_change=1.9,
+                sample_id="S1",
+                bio_replicate="1",
+            )
+        ],
+    )
+    assert top > 1.3
 
 
 def _run_result(

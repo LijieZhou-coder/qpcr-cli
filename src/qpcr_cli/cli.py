@@ -335,11 +335,11 @@ def analyze_project(
     typer.secho(f"Wrote analysis workbook to {workbook_path}", fg=typer.colors.GREEN)
     if plot_result is not None:
         typer.secho(
-            f"Wrote {len(plot_result.plot_files)} plot PNG files to {plots_dir}",
+            f"Wrote {len(plot_result.plot_files)} QC preview plot PNG files to {plots_dir}",
             fg=typer.colors.GREEN,
         )
         typer.secho(
-            f"Wrote plot manifest to {plot_result.manifest_path}",
+            f"Wrote QC preview plot manifest to {plot_result.manifest_path}",
             fg=typer.colors.GREEN,
         )
     typer.secho(
