@@ -1,0 +1,25 @@
+version: 1
+
+# REQUIRED: keep consistent with project defaults/overrides
+reference_genes: ["REF"]
+
+# REQUIRED: choose exactly one mode per run
+normalization_mode: "ct_arithmetic_mean" # or "expression_geomean"
+
+# REQUIRED: one or more calibrator groups (parallel outputs by calibrator)
+calibrator_groups: ["Control"]
+
+# REQUIRED: statistical control group for treatment-vs-control testing
+statistical_control_group: "Control"
+
+# Optional metadata field mapping from canonical records
+plate_id_field: "Plate"
+run_id_field: "Run"
+batch_id_field: "Batch"
+
+# Current release supports only "none" (inter_plate_calibrator is hard-blocked)
+inter_plate_calibrator_value: null
+plate_correction_mode: "none"
+
+# Recommended default
+drop_invalid_records: true

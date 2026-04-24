@@ -10,6 +10,9 @@ This tool ingests instrument-exported `csv/txt`, normalizes records into a canon
 python -m pip install -e ".[dev]"
 ```
 
+For quick orientation, use this README.  
+For lab execution steps (WSL setup, template-based run flow, Prism handoff rules), see `SOP.md`.
+
 ## Core Commands
 
 Validate config:
@@ -39,6 +42,19 @@ qpcr analyze-project tests/fixtures/configs/project_analysis_single_ref.yaml --a
 This command also writes:
 
 - `analysis_workbook.xlsx` (audit/reporting intermediate workbook)
+
+## Start From Templates
+
+For real project runs, start from:
+
+- `templates/project_template.yaml`
+- `templates/analysis_template.yaml`
+
+Copy them, then fill in your own input file paths, sample groups, reference genes, and statistical control group before running:
+
+```bash
+qpcr analyze-project path/to/project.yaml --analysis-config path/to/analysis.yaml --output out/analysis
+```
 
 ## Tool Positioning
 
@@ -216,3 +232,13 @@ Project-blocked behavior:
 
 - Developer analysis contract: `docs/analysis-contract.md`
 - Reporting/Excel/plot input contract: `docs/reporting-contract.md`
+
+## Citation and reuse
+
+If you use this tool in a manuscript, thesis, teaching material, or benchmark/demo workflow, please cite the repository URL and the exact version/commit used.
+
+Suggested format:
+
+Lijie Zhou. qPCR CLI: configuration-driven qPCR parsing, relative quantification, gated statistical outputs, and auditable reporting surfaces. GitHub repository, 2026. <repo-url>
+
+Please also cite upstream methods/resources relevant to your own analysis pipeline where appropriate.

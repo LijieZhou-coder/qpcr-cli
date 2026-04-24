@@ -1,0 +1,50 @@
+version: 1
+
+project:
+  id: "my-qpcr-project" # REQUIRED: change to your project ID
+  name: "My qPCR Project" # Optional display name
+
+defaults:
+  instrument:
+    id: "generic_csv"
+    parser: "generic_csv" # REQUIRED: use a registered parser name
+  input:
+    delimiter: ","
+    encoding: "utf-8"
+    header_row: 0
+  columns:
+    # REQUIRED: map your instrument export headers
+    sample_name: "Sample Name"
+    gene_name: "Gene Name"
+    name: null
+    # REQUIRED: exactly one of ct/cq/cp must be non-null
+    ct: "Ct"
+    cq: null
+    cp: null
+    well: null
+  naming:
+    sample_from:
+      source: "sample_name" # sample_name | name | constant | none
+    gene_from:
+      source: "gene_name" # gene_name | name | constant | none
+    # Optional regex extraction rules (keep null if not used)
+    sample_pattern: "^(?P<sample_id>[A-Za-z]+_B\\d+)$"
+    sample_group_pattern: "^(?P<sample_group>[A-Za-z]+)_B\\d+$"
+    gene_pattern: null
+    tech_replicate_pattern: null
+    bio_replicate_pattern: "B(?P<bio>\\d+)$" # REQUIRED for replicate-aware stats
+  semantics:
+    reference_genes: ["REF"] # REQUIRED: replace with your reference gene(s)
+    control_groups: ["Control"] # Recommended: keep aligned with analysis control group
+    invalid_ct_values: [0, "0", "", "NA", "Undetermined"]
+  parse:
+    keep_raw_columns: true
+    strip_whitespace: true
+  output:
+    drop_invalid_rows: false
+
+files:
+  # Add one entry per raw export file
+  - id: "plate_01"
+    path: "data/plate_01.csv" # REQUIRED: replace with your file path
+    overrides: {}
