@@ -20,6 +20,7 @@ from qpcr_cli.models.canonical import CanonicalRecord
 from qpcr_cli.models.raw import IssueSeverity, ValidationIssue
 from qpcr_cli.parsers.registry import ParserRegistryError, get_parser, register_builtin_parsers
 from qpcr_cli.reporting.excel_export import write_analysis_workbook
+from qpcr_cli.reporting.plotting import write_expression_plots
 from qpcr_cli.services.config_merge import effective_config_dump
 from qpcr_cli.services.normalize import normalize_records_with_issues
 from qpcr_cli.services.project_runner import ProjectRunResult, run_project
@@ -188,6 +189,7 @@ def analyze_project(
     analysis_issues_path = output / "analysis_issues.jsonl"
     metadata_path = output / "analysis_metadata.yaml"
     workbook_path = output / "analysis_workbook.xlsx"
+    plots_dir = output / "plots"
 
     relative_rows = [
         _analysis_row_dump(row) for row in analysis_result.eligible_relative_expression_records
@@ -246,6 +248,12 @@ def analyze_project(
         analysis_config=analysis_config,
         output_path=workbook_path,
     )
+    plot_result = None
+    if analysis_result.project_decision.status.value == "eligible":
+        plot_result = write_expression_plots(
+            analysis_result=analysis_result,
+            output_dir=plots_dir,
+        )
 
     if analysis_result.project_decision.status.value == "eligible":
         pd.DataFrame(relative_rows).to_csv(
@@ -325,6 +333,15 @@ def analyze_project(
     typer.secho(f"Wrote analysis issues to {analysis_issues_path}", fg=typer.colors.GREEN)
     typer.secho(f"Wrote analysis metadata to {metadata_path}", fg=typer.colors.GREEN)
     typer.secho(f"Wrote analysis workbook to {workbook_path}", fg=typer.colors.GREEN)
+    if plot_result is not None:
+        typer.secho(
+            f"Wrote {len(plot_result.plot_files)} plot PNG files to {plots_dir}",
+            fg=typer.colors.GREEN,
+        )
+        typer.secho(
+            f"Wrote plot manifest to {plot_result.manifest_path}",
+            fg=typer.colors.GREEN,
+        )
     typer.secho(
         "Workbook main sheets contain eligible data only.",
         fg=typer.colors.GREEN,

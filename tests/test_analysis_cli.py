@@ -34,6 +34,8 @@ def test_analyze_project_cli_outputs_files_and_metadata(fixtures_dir: Path) -> N
         assert (output_dir / "blocked_comparison_audit.csv").exists()
         assert (output_dir / "blocked_comparison_stats.csv").exists()
         assert (output_dir / "analysis_workbook.xlsx").exists()
+        assert (output_dir / "plots").exists()
+        assert (output_dir / "plots" / "plot_manifest.csv").exists()
         assert (output_dir / "relative_expression.csv").exists()
         assert (output_dir / "biological_replicate_expression.csv").exists()
         assert (output_dir / "reference_components.csv").exists()
@@ -51,6 +53,7 @@ def test_analyze_project_cli_outputs_files_and_metadata(fixtures_dir: Path) -> N
             metadata["calibrator_baseline_definition"]
             == "mean_delta_ct_within_calibrator_group"
         )
+        assert metadata["statistical_control_group"] == "Control"
         assert metadata["statistical_space"] == "delta_ct"
         assert metadata["posthoc_scope"] == "treatment_vs_control_only"
         assert metadata["biological_replicate_inference"] == "explicit_only"

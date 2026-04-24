@@ -41,11 +41,21 @@ def write_analysis_workbook(
 
     sheet_frames: list[tuple[str, pd.DataFrame, int, str | None]] = [
         ("metadata", _metadata_df(analysis_result), 0, None),
-        ("raw_ct_long", _raw_ct_long_df(project_result, analysis_config.reference_genes), 0, None),
+        (
+            "raw_ct_long",
+            _raw_ct_long_df(project_result, analysis_config.reference_genes),
+            0,
+            None,
+        ),
         ("tech_rep_summary", _tech_rep_summary_df(project_result, analysis_config), 0, None),
         ("reference_baseline", _reference_baseline_df(analysis_result), 0, None),
         ("template_audit_long", _template_audit_long_df(analysis_result), 0, None),
-        ("group_summary", _dataclass_list_df(analysis_result.eligible_group_summary_records), 0, None),
+        (
+            "group_summary",
+            _dataclass_list_df(analysis_result.eligible_group_summary_records),
+            0,
+            None,
+        ),
         ("stats_results", _dataclass_list_df(analysis_result.eligible_stats_results), 0, None),
         (
             "blocked_comparison_stats",
@@ -394,7 +404,7 @@ def _build_single_calibrator_prism_table(
         key = (record.target_gene, record.sample_group)
         by_target_group.setdefault(key, []).append(record)
 
-    for key, group_rows in by_target_group.items():
+    for _key, group_rows in by_target_group.items():
         group_rows.sort(
             key=lambda row: (
                 row.bio_replicate is None,
@@ -423,8 +433,10 @@ def _build_single_calibrator_prism_table(
         for group in sample_groups:
             group_rows = by_target_group.get((target_gene, group), [])
             for slot in range(1, max_slots_by_group[group] + 1):
-                key = f"{group}__rep{slot}"
-                row[key] = group_rows[slot - 1].fold_change if slot <= len(group_rows) else None
+                column_name = f"{group}__rep{slot}"
+                row[column_name] = (
+                    group_rows[slot - 1].fold_change if slot <= len(group_rows) else None
+                )
         rows.append(row)
     return pd.DataFrame(rows, columns=columns)
 
@@ -475,7 +487,8 @@ def _prism_ready_notes_df(
                     "Prism-ready sheets are formatted for GraphPad Prism grouped-table import. "
                     "Presence in a Prism-ready sheet does not imply that all comparisons are "
                     "statistically eligible for significance annotation. "
-                    "See stats_results and audit_log for statistical eligibility and blocking details."
+                    "See stats_results and audit_log for statistical eligibility and "
+                    "blocking details."
                 ),
             }
         )

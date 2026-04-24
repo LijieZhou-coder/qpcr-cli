@@ -11,8 +11,6 @@ from qpcr_cli.analysis.models import (
     BlockedComparisonAuditRow,
     ComparisonEligibilityDecision,
     EffectDirection,
-    EligibilityStatus,
-    BlockingScope,
     StatsResultRecord,
 )
 from qpcr_cli.analysis.pipeline import (

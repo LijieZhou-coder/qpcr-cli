@@ -740,7 +740,7 @@ def evaluate_comparison_eligibility(
     ):
         key = (target_decision.target_gene, target_decision.calibrator_group)
         groups = sorted(observed_groups.get(key, set()))
-        treatments = [group for group in groups if group != control_group]
+        treatments: list[str | None] = [group for group in groups if group != control_group]
         if not treatments:
             treatments = [None]
 
